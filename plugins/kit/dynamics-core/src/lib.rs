@@ -5,8 +5,8 @@
 //! reads L and R together and both get the same gain (decision 8). The
 //! detection runs on a key: the input through the sidechain high-pass, and for
 //! the second stage that key scaled by what the first stage kept. So the gains
-//! are worked out ahead of the audio, which is what lets Lookahead be nothing
-//! more than a delay on the audio path (decision 6).
+//! are worked out ahead of the audio, which is what lets Lookahead be a delay
+//! on the audio path and a peak hold of the same length on the key (decision 6).
 //!
 //! ```text
 //! key ─ SC HPF ─ |L|∨|R| ─ stage 1 detector ─ ×kept₁ ─ stage 2 detector
@@ -91,6 +91,10 @@ pub struct Engine {
     lines: [DelayLine; 2],
     /// Zero when Lookahead is off.
     lookahead: usize,
+    /// The key's last `lookahead + 1` levels, so the detector holds a peak
+    /// until the audio it belongs to has gone past.
+    hold: Vec<f32>,
+    hold_index: usize,
     auto_gain: f32,
     makeup_db: f32,
     reduction_db: [f32; 2],
@@ -115,6 +119,8 @@ impl Engine {
             sidechain_hz: 0.0,
             lines: [line(), line()],
             lookahead: 0,
+            hold: vec![0.0; lookahead_samples(sample_rate) + 1],
+            hold_index: 0,
             auto_gain: coefficient(AUTO_GAIN_SECONDS, sample_rate),
             makeup_db: 0.0,
             reduction_db: [0.0; 2],
@@ -130,6 +136,7 @@ impl Engine {
         } else {
             0
         };
+        self.hold.fill(0.0);
     }
 
     /// In samples.
@@ -150,6 +157,7 @@ impl Engine {
         for line in &mut self.lines {
             line.reset();
         }
+        self.hold.fill(0.0);
         self.makeup_db = 0.0;
         self.reduction_db = [0.0; 2];
         self.level_db = [-120.0; 2];
@@ -193,6 +201,14 @@ impl Engine {
             level = level.max(filter.process(x).abs());
         }
 
+        if self.lookahead > 0 {
+            // shortcut: a scan of ~100–200 samples per sample; a monotonic queue
+            // if a profile ever points here.
+            self.hold_index = (self.hold_index + 1) % self.hold.len();
+            self.hold[self.hold_index] = level;
+            level = self.hold.iter().fold(0.0, |m: f32, x| m.max(*x));
+        }
+
         let mut dry = input;
         for (index, line) in self.lines.iter_mut().enumerate() {
             let delayed = line.read_whole(self.lookahead);
@@ -212,7 +228,7 @@ impl Engine {
                 continue;
             }
             let resolved = resolve(settings);
-            let level_db = to_db(level);
+            let level_db = stage.detector.detect(level, &resolved, self.sample_rate);
             let reduction = stage
                 .detector
                 .process(level_db, &resolved, self.sample_rate);
@@ -544,7 +560,47 @@ mod tests {
         let plain = overshoot(false);
         let ahead = overshoot(true);
         assert!(plain > 12.0, "plain {plain}");
-        assert!(ahead < 3.0, "lookahead {ahead}");
+        // 2 ms is four attack time constants: e^-4 of a 26 dB reduction is
+        // about 0.5 dB still to go when the transient arrives.
+        assert!(ahead < 0.5, "lookahead {ahead}");
+    }
+
+    #[test]
+    fn vca_catches_a_transient_clean_lets_breathe() {
+        let rate = 48_000.0;
+        // The first 3 ms peak against the settled peak, in dB, at the same
+        // settings.
+        let overshoot = |kind: Kind| {
+            let settings = Settings {
+                stages: [
+                    StageSettings {
+                        threshold_db: -30.0,
+                        ratio: 10.0,
+                        attack: 0.0005,
+                        release: 0.2,
+                        ..stage(kind)
+                    },
+                    one(kind).stages[1],
+                ],
+                ..one(kind)
+            };
+            let mut engine = Engine::new(rate);
+            let silence = (0.05 * rate) as usize;
+            let (burst, _) = tenth(1000.0, 0.9, rate);
+            let out: Vec<f32> = std::iter::repeat_n(0.0, silence)
+                .chain(burst)
+                .map(|x| engine.process([x, x], &settings)[0])
+                .collect();
+            let peak = |range: std::ops::Range<usize>| {
+                out[range].iter().fold(0.0f32, |m, x| m.max(x.abs()))
+            };
+            let first = peak(silence..silence + (0.003 * rate) as usize);
+            let settled = peak(out.len() - (0.01 * rate) as usize..out.len());
+            db(first / settled)
+        };
+        let vca = overshoot(Kind::Vca);
+        let clean = overshoot(Kind::Clean);
+        assert!(clean > vca + 3.0, "vca {vca}, clean {clean}");
     }
 
     #[test]

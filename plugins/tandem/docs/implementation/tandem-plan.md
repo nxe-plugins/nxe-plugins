@@ -36,12 +36,15 @@
    - 方式の持ち味は値の解釈で出す。Opto の戻りは入力の大きさと長さで変わり、
      強くかけたあとほど遅い（Tail はその尾の長さ）。Vari-Mu は入力が上がるほど
      比率が上がる。VCA と Clean は値どおりに動く
+   - VCA はピークを、Clean は RMS（約 10 ms）を検出する（2026-12-02、ユーザーの選択）。
+     VCA は頭を押さえて粒を立て、Clean は頭を通して素直に聞かせる
 5. **全体のつまみ**: SC HPF（検出側だけのハイパス、2 段で共有）、Output、
    Auto Gain（既定オン、削った分を戻す）、Mix（0 で入力とビット一致）、
    Lookahead。Input は置かない（Threshold を下げるのと同じになる）。
    ディエッサーは入れない
 6. **遅延は既定で 0**。Lookahead をオンにすると約 2 ms 先を見て、その分を
-   ホストに報告する。遅延が変わるのはこのスイッチだけで、方式の切り替えでは
+   ホストに報告する。検出には同じ長さのピークホールドをかけ、先頭の山まで
+   押さえる（2026-12-02、ユーザーの選択）。遅延が変わるのはこのスイッチだけで、方式の切り替えでは
    変わらない。CLAP では Pumice の Quality と同じく再起動を頼む
    （`patches/truce-clap`）
 7. **歪みを足すのは FET の Drive と Vari-Mu の Warmth だけ**。この 2 つの方式の
@@ -123,7 +126,7 @@
 
 | ID | 単位 | 依存 | 状態 |
 |---|---|---|---|
-| TDM-1 | `dynamics-core`: 5 つの方式、検出（L と R のリンク、SC HPF）、Auto Gain、Lookahead、FET と Vari-Mu の 2 倍オーバーサンプリング | — | ✅ #61。試験 23 本。方式の定数（Opto の 2 段の戻り、Vari-Mu の比率の上がり方）は仮で、耳で決めるのは TDM-3 と TDM-6 |
+| TDM-1 | `dynamics-core`: 5 つの方式、検出（L と R のリンク、SC HPF）、Auto Gain、Lookahead、FET と Vari-Mu の 2 倍オーバーサンプリング | — | ✅ #61。試験 24 本。方式の定数（Opto の 2 段の戻り、Vari-Mu の比率の上がり方）は仮で、耳で決めるのは TDM-3 と TDM-6 |
 | TDM-2 | Kit の図の部品と `Palette::BASIC_KIT`。VU の針の GR メーター、段ランプ、縦の GR メーター | — | 🟡 |
 | TDM-3 | Lull と Bite のプラグイン（宣言、図、付属プリセット） | TDM-1, TDM-2 | ⬜ |
 | TDM-4 | Lull と Bite を `kit` の beta で出す | TDM-3 | ⬜ |

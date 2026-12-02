@@ -116,7 +116,7 @@ V2-3 は V2-1 の**コード**に依存していて、V2-1 に残っている実
 
 | ID | 単位 | 依存 | 状態 |
 |---|---|---|---|
-| TDM-1 | `dynamics-core`: 5 つの方式、検出、Auto Gain、Lookahead、FET と Vari-Mu の 2 倍オーバーサンプリング | — | ✅ #61。試験 23 本。方式の定数（Opto の 2 段の戻り、Vari-Mu の比率の上がり方）は仮で、耳で決めるのは TDM-3 と TDM-6 |
+| TDM-1 | `dynamics-core`: 5 つの方式、検出、Auto Gain、Lookahead、FET と Vari-Mu の 2 倍オーバーサンプリング | — | ✅ #61。試験 24 本。方式の定数（Opto の 2 段の戻り、Vari-Mu の比率の上がり方）は仮で、耳で決めるのは TDM-3 と TDM-6 |
 | TDM-2 | Kit の図の部品（VU の針の GR メーター、段ランプ、縦の GR メーター）と `Palette::BASIC_KIT` | — | 🟡 |
 | TDM-3 | Lull と Bite のプラグイン | TDM-1, TDM-2 | ⬜ |
 | TDM-4 | Lull と Bite を `kit` の beta で出す | TDM-3 | ⬜ |
