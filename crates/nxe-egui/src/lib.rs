@@ -21,6 +21,7 @@ pub mod meter;
 pub mod number;
 pub mod preset;
 pub mod readout;
+pub mod reduction;
 pub mod segment;
 pub mod select;
 pub mod sidebar;
