@@ -31,6 +31,7 @@ members = [
     "plugins/kit/resonance-core",
     "plugins/kit/particle-core",
     "plugins/kit/spectral-core",
+    "plugins/kit/dynamics-core",
     "plugins/parasite/parasite-core",
     "plugins/parasite/parasite",
     "plugins/meniscus/meniscus",
@@ -72,6 +73,7 @@ nonlinear-core = { path = "plugins/kit/nonlinear-core" }
 resonance-core = { path = "plugins/kit/resonance-core" }
 particle-core = { path = "plugins/kit/particle-core" }
 spectral-core = { path = "plugins/kit/spectral-core" }
+dynamics-core = { path = "plugins/kit/dynamics-core" }
 parasite-core = { path = "plugins/parasite/parasite-core" }
 kit-ui = { path = "plugins/kit/kit-ui" }
 
@@ -154,6 +156,9 @@ opt-level = 2
 opt-level = 2
 
 [profile.dev.package.velour]
+opt-level = 2
+
+[profile.dev.package.dynamics-core]
 opt-level = 2
 
 [profile.dev.package.pumice-core]

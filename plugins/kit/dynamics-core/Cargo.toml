@@ -1,0 +1,13 @@
+[package]
+name = "dynamics-core"
+# Shared by Tandem and the Basic Kits (Lull, Bite, Glue, Swell), so it
+# versions on its own. Nothing has shipped yet.
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The compressor engine behind Tandem and the Basic Kits, independent of any plugin host"
+
+# No host API and no UI toolkit (`.agents/rules/rust.md`).
+[dependencies]
+nxe-audio.workspace = true
