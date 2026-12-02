@@ -11,11 +11,11 @@
 
 | シリーズ | 何のためか | 本数 |
 |---|---|---|
-| **Basic** | ボーカルとミックス。v2 で出す 6 本（Doubler / Velour / Sparkleur / Air / Diorama / Pumice） | 6 |
+| **Basic** | ボーカルとミックス。v2 で出す 6 本（Doubler / Velour / Sparkleur / Air / Diorama / Pumice）と、2 段コンプの Tandem | 7 |
 | **Colour** | 音に色を足す。和声、共鳴、にじみ | フラッグシップ 4 |
 | **Design** | 音を作り変える。寄生、ゆがみ、崩し | フラッグシップ 5 |
 | **Create** | 音源 | フラッグシップ 3 |
-| **Kit** | フラッグシップの 1 機能を、つまみ 2〜4 個で出す小さなプラグイン | 11 |
+| **Kit** | フラッグシップの 1 機能を、つまみ 2〜4 個で出す小さなプラグイン | 15 |
 | **Peek** | メーター。音を変えず、見るだけ。1 つの計測を 1 本にしたものと、全部をまとめた Peek（下の「Peek」）。窓は Kit の型を借りる | 7 + まとめ 1 |
 
 ## 2 つの軸（2026-11-26）
@@ -44,6 +44,7 @@
 
 | シリーズ | フラッグシップ | まとめた案 | 切り出す Kit |
 |---|---|---|---|
+| Basic | **Tandem** | — （Vocal Glue は取り込まない） | Lull、Bite、Glue、Swell |
 | Colour | **Diffract** | Chroma、Prismatica（帯域ごとの和音化をモードに）、Synesthesia（特徴量で和声を動かす部分をモジュレーションに） | — |
 | Colour | **Prisma** | Halo、Mycelia（結合共振器のモード）、Aether のフリーズ | Halo |
 | Colour | **Meniscus** | Liquefy | Dew |
@@ -83,6 +84,9 @@ Kit を出す理由は 3 つ。
   `nxe-spectral` として切り出して作る
 - **Nonlinear の Kit** — Fold、Fever、Buckle。`nxe-audio` のオーバーサンプラと
   シェイパーで作る
+
+Basic から切り出す最初の Kit は **Lull、Bite、Glue、Swell**（Tandem の Opto・FET・VCA・
+Vari-Mu）。左の帯は `BASIC KIT`、差し色は Tandem と同じ（`tandem-plan.md`）。
 
 ## Peek — メーターのシリーズ
 
@@ -129,6 +133,8 @@ Peek は 7 本の計測と描画部品がそろってから、それを並べて
    最初の部品になる
 4. **Meniscus と Prisma**。Resonance エンジン（減衰振動、結合共振）を作る。
    Kit の Dew と Halo を先に出す
-5. **Diffract**。Spectral と Harmonic に、MIDI とサイドチェインを足す。Colour の看板
-6. **Create**（Swarm、次に Iridesce）。音源の基盤（ボイス管理、MIDI）がまだ
+5. **Tandem と、Lull・Bite・Glue・Swell**。エンジンは `dynamics-core`。Lull と
+   Bite を先に出して方式の音を確かめる（`tandem-plan.md` の決定 13）
+6. **Diffract**。Spectral と Harmonic に、MIDI とサイドチェインを足す。Colour の看板
+7. **Create**（Swarm、次に Iridesce）。音源の基盤（ボイス管理、MIDI）がまだ
    無いので最後

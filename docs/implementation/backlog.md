@@ -33,6 +33,8 @@
 | ID | 単位 |
 |---|---|
 | V2-3 | 描画予算を測る |
+| TDM-1 | Tandem と Basic の Kit の `dynamics-core` |
+| TDM-2 | Basic の Kit の図の部品と `Palette::BASIC_KIT` |
 
 V2-3 は V2-1 の**コード**に依存していて、V2-1 に残っている実機の確認
 （下）には依存していない。
@@ -111,6 +113,19 @@ V2-3 は V2-1 の**コード**に依存していて、V2-1 に残っている実
 | PAR-3 | Parasite のプラグイン | PAR-1, PAR-2 | ✅ |
 | PAR-4 | 最初の beta（`design-<YYYY.MM>-beta.N`） | PAR-3 | ✅ `design-2026.11-beta.1`（2026-11-25）。`design-2026.11-beta.2`（2026-11-26）で Linux |
 
+### Basic — [`tandem-plan.md`](../../plugins/tandem/docs/implementation/tandem-plan.md)
+
+| ID | 単位 | 依存 | 状態 |
+|---|---|---|---|
+| TDM-1 | `dynamics-core`: 5 つの方式、検出、Auto Gain、Lookahead、FET と Vari-Mu の 2 倍オーバーサンプリング | — | 🟡 |
+| TDM-2 | Kit の図の部品（VU の針の GR メーター、段ランプ、縦の GR メーター）と `Palette::BASIC_KIT` | — | 🟡 |
+| TDM-3 | Lull と Bite のプラグイン | TDM-1, TDM-2 | ⬜ |
+| TDM-4 | Lull と Bite を `kit` の beta で出す | TDM-3 | ⬜ |
+| TDM-5 | Tandem のプラグイン（AD1 の窓、付属プリセット 7 つ） | TDM-1, TDM-2, TDM-4 | ⬜ |
+| TDM-6 | Glue と Swell のプラグイン | TDM-1, TDM-2 | ⬜ |
+| TDM-7 | Tandem を `basic`、Glue と Swell を `kit` の beta で出す | TDM-5, TDM-6 | ⬜ |
+| TDM-8 | 付属プリセットの値を耳で決める | TDM-5, TDM-6 | ❓ **耳が要る** |
+
 ### v0 から持ち越したもの
 
 単位の内容は各プラグインの計画書が正。DSP は `<plugin>-core` にあるので、
@@ -129,7 +144,7 @@ v2 の移行とは独立に進められる。
 
 | 何 | 状態 |
 |---|---|
-| Vocal Glue | 要件まで（[`REQ-GLU.md`](../../plugins/vocal-glue/docs/requirements/REQ-GLU.md)） |
+| Vocal Glue | 要件まで（[`REQ-GLU.md`](../../plugins/vocal-glue/docs/requirements/REQ-GLU.md)）。「Glue」は VCA の Kit に使うので、作るときに別の名前を付ける（`tandem-plan.md` の決定 14） |
 | Colour シリーズ / Design シリーズ | 構想のみ。型の候補は [`design-system.md`](../specifications/design-system.md) |
 | AU v2 の名前が `NXE: NXE Doubler 2` と二重になる | cargo-truce 6.3.0 の AU v2 の Info.plist は `au_name` を読まず `name` を使う。rescan と一緒に上流へ |
 | truce-egui の 2 か所を上流へ送る | `patches/truce-egui` の `with_font_definitions` と、遅延付きの再描画要求を「今すぐ」と扱う判定の修正。上流に入れば patch を消せる。rescan と一緒に、出す前に確認 |

@@ -16,6 +16,8 @@ Vocal Glue は**ボーカルバスのまとめ役**。Lead / Double / Harmony / 
 （`REQ-GLU-014`）。
 
 **製品名は暫定**（`REQ-DIO` と同じ理由）。**ラッパを作る単位までに決める。**
+「Glue」は Basic の VCA の Kit に使う（`tandem-plan.md` の決定 14）ので、
+それとは別の名前にする。
 
 ## この要件が構想から一番大きく変えたところ
 
