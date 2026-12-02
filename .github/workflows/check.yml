@@ -11,10 +11,13 @@
 
 name: check
 
+# A change that touches only documentation builds nothing, so it does not run.
 on:
   pull_request:
+    paths-ignore: ["**.md", "docs/**"]
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
 
 # A newer commit on the same branch makes an in-flight run pointless.
 concurrency:
