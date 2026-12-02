@@ -102,8 +102,8 @@ with the code, and fix the document in the same change.
   runs it 4x oversampled, the mix inside the oversampled loop. Devour takes
   them over when it comes
 - `plugins/kit/kit-ui`: what every Kit window shares — the binding to truce,
-  the preset bar over a table of factory presets, the frame, and the transfer
-  curve figure
+  the preset bar over a table of factory presets, and the frame. The transfer
+  curve figure it re-exports lives in `nxe_egui::transfer`
 - `plugins/kit/spectral-core`: the engines behind the Spectral Kits —
   Invert, Shear, Afterimage — on `nxe-spectral`'s STFT. They report a block of
   latency, as Pumice does
