@@ -35,6 +35,10 @@ pub const OPTO_SLOW_SHARE: (f32, f32) = (0.2, 0.8);
 /// FET's knee. Fixed by the kind.
 pub const FET_KNEE_DB: f32 = 3.0;
 
+/// Clean's detector window: a mean square over about this long, so a short
+/// peak moves it less than it moves VCA's peak detector.
+pub const CLEAN_RMS: f32 = 0.010;
+
 /// Vari-Mu's attack. Fixed by the kind.
 pub const VARI_MU_ATTACK: f32 = 0.015;
 /// How soft Vari-Mu's knee is: the scale of the softplus, in dB.
@@ -139,6 +143,8 @@ pub(crate) struct Resolved {
     pub curve: Curve,
     pub ballistics: Ballistics,
     pub colour: Colour,
+    /// Clean detects the RMS; every other kind the peak.
+    pub rms: bool,
     pub mix: f32,
 }
 
@@ -180,6 +186,7 @@ pub(crate) fn resolve(settings: &StageSettings) -> Resolved {
         curve,
         ballistics,
         colour,
+        rms: s.kind == Kind::Clean,
         mix: s.mix.clamp(0.0, 1.0),
     }
 }
@@ -239,9 +246,22 @@ pub(crate) struct Detector {
     fast: f32,
     slow: f32,
     charge: f32,
+    mean_square: f32,
 }
 
 impl Detector {
+    /// Turns the linked peak into the level the kind reads, in dB. Clean's
+    /// mean square is doubled so a steady sine reads its peak, the same as
+    /// the other kinds: the threshold means the same thing on every kind.
+    pub fn detect(&mut self, level: f32, resolved: &Resolved, sample_rate: f32) -> f32 {
+        if !resolved.rms {
+            return to_db(level);
+        }
+        self.mean_square +=
+            (level * level - self.mean_square) * coefficient(CLEAN_RMS, sample_rate);
+        to_db((2.0 * self.mean_square).sqrt())
+    }
+
     /// Takes the detected level and returns the reduction to apply, in dB
     /// (`≤ 0`).
     pub fn process(&mut self, level_db: f32, resolved: &Resolved, sample_rate: f32) -> f32 {
