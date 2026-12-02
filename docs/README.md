@@ -66,6 +66,7 @@
 | Meniscus | Colour の最初のフラッグシップ。入力を水面に通し、アタックで水面の音程を沈めて揺らしながら戻す。Colour の窓の型（`nxe_egui::colour`）をここで作った | [計画](../plugins/meniscus/docs/implementation/meniscus-plan.md) |
 | Prisma | Colour の 2 本目。入力を、MIDI で弾いた音（か和音）の倍音の共振器に分ける。Coupling と Freeze。図はプリズム | [計画](../plugins/prisma/docs/implementation/prisma-plan.md) |
 | Parasite | Design の最初のフラッグシップ。入力のピッチに追従する発振器が、入力に取り付いて変える（FM / Ring / Sync / Voice） | [計画](../plugins/parasite/docs/implementation/parasite-plan.md) |
+| Tandem | Basic の 2 段ボーカルコンプ（Opto / FET / VCA / Vari-Mu / Clean を 2 段で選ぶ）と、そこから切り出す Kit（Lull / Bite / Glue / Swell）。**計画のみ** | [計画](../plugins/tandem/docs/implementation/tandem-plan.md) |
 | Vocal Glue | ボーカルバスの結束（直列 5 段）**要件のみ** | [要件](../plugins/vocal-glue/docs/requirements/REQ-GLU.md) |
 
 ## 構想
