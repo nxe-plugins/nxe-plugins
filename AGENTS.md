@@ -111,6 +111,10 @@ with the code, and fix the document in the same change.
   and Halo — and the Colour flagships built on them, Meniscus and Prisma
 - `plugins/kit/particle-core`: the engines behind the Effloresce Kits —
   Glint and Pollen. Effloresce takes them over when it comes
+- `plugins/kit/dynamics-core`: the compressor behind Tandem and the Basic
+  Kits (Lull, Bite, Glue, Swell) — two stages of five kinds, one linked
+  detector, Auto Gain, and a Lookahead that is the only thing moving the
+  latency. **A kind reads only the knobs it shows**
 - `plugins/kit/<name>`: one Kit per plugin (`fold`, `fever`, `buckle`,
   `invert`, `shear`, `afterimage`, `dew`, `halo`, `glint`, `pollen`), on the Kit window with
   `Palette::DESIGN_KIT`, or `Palette::COLOUR_KIT` for the Colour Kits.
