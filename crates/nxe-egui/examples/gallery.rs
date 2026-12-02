@@ -3,7 +3,10 @@
 //!
 //! The top half is the H4 layout put together from the parts; the bottom is
 //! the parts on their own. The segment at the top switches the palette, so a
-//! change can be checked against all six accents without a DAW.
+//! change can be checked against every accent without a DAW.
+//!
+//! `NXE_GALLERY_DESIGN` shows the Design window instead, and
+//! `NXE_GALLERY_BASIC` the four Basic Kit figures.
 
 use eframe::egui;
 use egui::{Rect, Ui, pos2, vec2};
@@ -32,6 +35,10 @@ struct Gallery {
     /// `NXE_GALLERY_DESIGN` shows the Design window (Design 7) instead.
     design: bool,
     species: usize,
+    /// `NXE_GALLERY_BASIC` shows the Basic Kit figures instead.
+    basic: bool,
+    /// Bite's trace: three seconds at 60 Hz.
+    history: nxe_egui::reduction::History<180>,
     started: std::time::Instant,
 }
 
@@ -51,6 +58,8 @@ impl Default for Gallery {
             loose: 0.5,
             design: std::env::var_os("NXE_GALLERY_DESIGN").is_some(),
             species: 0,
+            basic: std::env::var_os("NXE_GALLERY_BASIC").is_some(),
+            history: Default::default(),
             started: std::time::Instant::now(),
         }
     }
@@ -83,6 +92,10 @@ impl eframe::App for Gallery {
         }
         if self.design {
             self.design(ui);
+            return;
+        }
+        if self.basic {
+            self.basic(ui);
             return;
         }
         // `NXE_GALLERY_HZ` sets how often the window redraws; the default is
@@ -324,6 +337,75 @@ impl eframe::App for Gallery {
 }
 
 impl Gallery {
+    /// The four Basic Kits (`tandem-plan.md`, decision 12) on made-up
+    /// reduction: Lull and Swell on the needle, Bite on the ladder and its
+    /// trace, Glue on the transfer curve, each with the bar at its right edge.
+    fn basic(&mut self, ui: &mut Ui) {
+        use nxe_egui::{kit, reduction};
+        ui.ctx().request_repaint_after(smooth::FRAME);
+        let palette = &Palette::BASIC_KIT;
+        let time = self.started.elapsed().as_secs_f32();
+        // A slow swell for the program-dependent two, FET's jabs, and Glue's
+        // input on the curve's scale.
+        let slow = 4.0 + 3.5 * (time * 0.7).sin();
+        let jab = 2.0 + 9.0 * (time * 2.3).sin().max(0.0).powi(6);
+        let input = -0.2 + 0.7 * (time * 1.1).sin();
+        let shown = smooth::smoothed(ui, egui::Id::new("basic"), &[slow, jab, input], smooth::TAU);
+        self.history.push(jab);
+        let peak = self.history.iter().fold(0.0, f32::max);
+        let origin = ui.max_rect().min;
+        for (index, name) in ["Lull", "Bite", "Glue", "Swell"].into_iter().enumerate() {
+            let at = vec2(
+                (index % 2) as f32 * (kit::WIDTH + SPACE_4),
+                (index / 2) as f32 * (kit::HEIGHT + SPACE_4),
+            );
+            let frame = Rect::from_min_size(origin + at, vec2(kit::WIDTH, kit::HEIGHT));
+            let frame_ui = ui.new_child(egui::UiBuilder::new().max_rect(frame));
+            let areas = kit::kit(&frame_ui, palette, name, "Basic Kit");
+            let inner = Rect::from_min_max(
+                pos2(
+                    areas.figure.left() + SPACE_3,
+                    areas.figure.top() + kit::HEAD + SPACE_2,
+                ),
+                areas.figure.max - vec2(SPACE_3, SPACE_3),
+            );
+            let edge = Rect::from_min_max(pos2(inner.right() - 6.0, inner.top()), inner.max);
+            let figure = Rect::from_min_max(inner.min, pos2(edge.left() - SPACE_3, inner.bottom()));
+            let painter = frame_ui.painter();
+            let (reduction, held) = match name {
+                "Bite" => {
+                    let ladder = Rect::from_min_size(figure.min, vec2(figure.width(), 30.0));
+                    reduction::ladder(painter, palette, ladder, shown[1], peak);
+                    let trace = Rect::from_min_max(
+                        pos2(figure.left(), ladder.bottom() + SPACE_3),
+                        figure.max,
+                    );
+                    reduction::history(painter, palette, trace, &self.history);
+                    (shown[1], peak)
+                }
+                "Glue" => {
+                    // −48..0 dB across, the threshold at −24 in the centre, 4:1.
+                    let curve = |x: f32| if x < 0.0 { x } else { x / 4.0 };
+                    let square = Rect::from_center_size(
+                        figure.center(),
+                        vec2(figure.height(), figure.height()),
+                    );
+                    let transfer =
+                        nxe_egui::transfer::Transfer::new(&frame_ui, palette, square, 0.0, 1.0);
+                    transfer.curve(&frame_ui, -1.0, 1.0, palette.accent, 2.0, curve);
+                    transfer.dot(&frame_ui, palette, shown[2], curve(shown[2]));
+                    let reduction = (shown[2] - curve(shown[2])) * 24.0;
+                    (reduction, reduction)
+                }
+                _ => {
+                    reduction::needle(painter, palette, figure, shown[0]);
+                    (shown[0], shown[0])
+                }
+            };
+            reduction::bar(painter, palette, edge, reduction, held);
+        }
+    }
+
     /// The Design window (Design 7) at its real size: the frame, its thin
     /// sliders, the glyph row and the feeds table, on Parasite's numbers.
     fn design(&mut self, ui: &mut Ui) {

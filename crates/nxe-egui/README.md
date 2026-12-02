@@ -7,6 +7,7 @@ The v2 widgets and tokens, on egui. The rules the windows follow are
 ```bash
 cargo run -p nxe-egui --example gallery
 NXE_GALLERY_DESIGN=1 cargo run -p nxe-egui --example gallery   # the Design window instead
+NXE_GALLERY_BASIC=1 cargo run -p nxe-egui --example gallery    # the four Basic Kit figures instead
 ```
 
 ## How a widget is used
@@ -31,7 +32,7 @@ next pass.
 
 | Module | What |
 |---|---|
-| `theme` | `Token`, the six `Palette`s, spacing, type sizes, `WINDOW_WIDTH`, `SIDEBAR_WIDTH` |
+| `theme` | `Token`, the `Palette`s (the Basic family in `Palette::ALL`, and the Kit and Peek palettes beside it), spacing, type sizes, `WINDOW_WIDTH`, `SIDEBAR_WIDTH` |
 | `font` | Inter Regular / Medium, Geist Mono; `tracked` for tracked capitals |
 | `input` | the shared gesture (vertical drag, Shift fine, double-click reset, Cmd-click to type) |
 | `knob`, `bar` | value controls |
@@ -40,6 +41,8 @@ next pass.
 | `number`, `toggle`, `select` | a named value, switch or list in a row of controls: `Root 220 Hz`, `Tuning [Free]`, `Chord Fifth ▾`; corner marks while held. Kit rows and Peek's choices |
 | `readout` | an eyebrow over a rule and one fixed-width figure |
 | `meter` | a level with a peak mark |
+| `reduction` | gain reduction for the Basic Kits and Tandem: the VU `needle`, the `ladder` and its `history` (a ring the caller owns), the thin vertical `bar` |
+| `transfer` | the transfer curve figure, with a `dot` for the live input. `kit-ui` re-exports it |
 | `curve` | a signal as a monotone cubic, with an optional fill and glow |
 | `surface` | the figure's accent panel, and `glow` |
 | `sidebar` | the H4 left column: wordmark, subject figure, scale, macros, `NXE` |

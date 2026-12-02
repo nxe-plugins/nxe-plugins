@@ -21,6 +21,7 @@ pub mod meter;
 pub mod number;
 pub mod preset;
 pub mod readout;
+pub mod reduction;
 pub mod segment;
 pub mod select;
 pub mod sidebar;
@@ -30,6 +31,7 @@ pub mod surface;
 pub mod text;
 pub mod theme;
 pub mod toggle;
+pub mod transfer;
 
 /// Paints the whole window's ground and installs the faces. Call first, every
 /// frame, and **draw nothing else when it returns `false`** — the faces are

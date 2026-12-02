@@ -103,6 +103,13 @@
 14. **Vocal Glue は取り込まない**。Vocal Glue はボーカルバスを 1 つの声群に聞かせる
     5 段の道具で、コンプはその 1 段にすぎない。製品名が暫定なので、
     「Glue」は VCA の Kit に使い、Vocal Glue には作るときに別の名前を付ける
+15. **差し色は OKLCH の色相 266（藍寄りのペリウィンクル）**（2026-12-02、ユーザーの
+    選択）。`Palette::TANDEM` を `Palette::ALL` に足し、Kit は同じ色の
+    `Palette::BASIC_KIT`。そのために家族の色相の間隔を 40° から 33° に縮めた。
+    40° では色相の輪が埋まっていて、残る隙間は 76° 前後の琥珀だけだったが、
+    その `deep` の段は茶色になり、ユーザーが選ばなかった。266 は Air から 33°、
+    Velour から 34° 離れる。この色相は `bright` と `accent` の明るさで sRGB に
+    入りきらないので、その 2 段だけ彩度を家族より少し下げてある（`theme.rs`）
 
 ## 出荷後に変えられないもの
 
@@ -124,7 +131,7 @@
 | ID | 単位 | 依存 | 状態 |
 |---|---|---|---|
 | TDM-1 | `dynamics-core`: 5 つの方式、検出（L と R のリンク、SC HPF）、Auto Gain、Lookahead、FET と Vari-Mu の 2 倍オーバーサンプリング | — | 🟡 |
-| TDM-2 | Kit の図の部品と `Palette::BASIC_KIT`。VU の針の GR メーター、段ランプ、縦の GR メーター | — | 🟡 |
+| TDM-2 | Kit の図の部品と `Palette::BASIC_KIT`。VU の針の GR メーター、段ランプ、縦の GR メーター | — | ✅ #62。`nxe_egui::reduction`、伝達曲線は `nxe_egui::transfer` に移して今の入力の点を足した |
 | TDM-3 | Lull と Bite のプラグイン（宣言、図、付属プリセット） | TDM-1, TDM-2 | ⬜ |
 | TDM-4 | Lull と Bite を `kit` の beta で出す | TDM-3 | ⬜ |
 | TDM-5 | Tandem のプラグイン（宣言、AD1 の窓、付属プリセット 7 つ） | TDM-1, TDM-2, TDM-4 | ⬜ |

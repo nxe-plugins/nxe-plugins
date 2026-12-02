@@ -223,7 +223,7 @@ impl Palette {
 
     /// Moss. Hue 118.
     ///
-    /// **The hue was chosen by what was left.** Every accent has to sit 40°
+    /// **The hue was chosen by what was left.** Every accent had to sit 40°
     /// from every other, and the five already placed — 35, 158, 232.7, 300,
     /// 345 — leave exactly one gap wide enough: the 123° between Sparkleur and
     /// Doubler. That admits 75 to 118, and **118 is the end of it that gets
@@ -236,11 +236,30 @@ impl Palette {
         Token::rgb(0x5E, 0x6C, 0x00),
     );
 
+    /// Periwinkle. Hue 266 (the user's pick on 2026-12-02, `tandem-plan.md`,
+    /// decision 15).
+    ///
+    /// **`bright` and `accent` are short of the family's chroma**, 0.085 and
+    /// 0.126 against about 0.10 and 0.139: at their lightness this hue runs
+    /// out of sRGB first, and both stops sit on the edge (blue at 0xFF). Lifting
+    /// the chroma would mean lifting the lightness, which is the one thing the
+    /// family holds fixed. `deep` is at full chroma and comes out navy.
+    pub const TANDEM: Self = Self::ramp(
+        Token::rgb(0xAD, 0xC6, 0xFF),
+        Token::rgb(0x8A, 0xAC, 0xFF),
+        Token::rgb(0x44, 0x60, 0xA5),
+    );
+
+    /// The Kits cut from Tandem — Lull, Bite, Glue, Swell (`tandem-plan.md`,
+    /// decision 12): a Kit from a Basic flagship wears its colour. **Not in
+    /// [`Palette::ALL`]**, for the same reason as [`Palette::DESIGN_KIT`].
+    pub const BASIC_KIT: Self = Self::TANDEM;
+
     /// No hue: the Peek meters (`peek-plan.md`, decision 4). A meter sits
     /// beside other plugins and must not compete with their colour.
     ///
     /// **Not in [`Palette::ALL`]**, which is the Basic family the hue tests
-    /// hold to one lightness and 40° apart; an achromatic ramp has no hue to
+    /// hold to one lightness and 33° apart; an achromatic ramp has no hue to
     /// test.
     pub const PEEK: Self = Self::ramp(
         Token::rgb(0xFA, 0xFA, 0xFA),
@@ -277,13 +296,14 @@ impl Palette {
 
     /// Every palette with the name of the plugin that wears it. For the gallery
     /// and for the test that keeps them one family.
-    pub const ALL: [(&'static str, Self); 6] = [
+    pub const ALL: [(&'static str, Self); 7] = [
         ("Doubler", Self::DOUBLER),
         ("Velour", Self::VELOUR),
         ("Sparkleur", Self::SPARKLEUR),
         ("Air", Self::AIR),
         ("Diorama", Self::PARALLAX),
         ("Pumice", Self::PUMICE),
+        ("Tandem", Self::TANDEM),
     ];
 }
 
@@ -391,16 +411,42 @@ mod tests {
     /// `deep` gets a looser bound on chroma: at that lightness the blue and the
     /// green run out of sRGB before the others do, so they are clipped into
     /// gamut rather than being made lighter.
+    ///
+    /// **A stop on the gamut's edge may fall short, never over.** Tandem's
+    /// hue (266) runs out of sRGB at the `bright` and `accent` lightness, so
+    /// those stops sit up to 0.02 under the family with a channel at 0xFF.
+    /// Only a stop that could not go further is let off.
     #[test]
     fn the_palettes_are_one_family() {
+        let clipped = |token: Token| {
+            [token.red, token.green, token.blue]
+                .iter()
+                .any(|&channel| channel == 0 || channel == 0xFF)
+        };
         for (stop, of) in STOPS {
             let mut lightness: Vec<f32> = Vec::new();
             let mut chroma: Vec<f32> = Vec::new();
+            let mut short: Vec<f32> = Vec::new();
             for (_, palette) in Palette::ALL {
                 let (l, c, _) = oklch(of(palette));
                 lightness.push(l);
                 chroma.push(c);
+                if clipped(of(palette)) {
+                    short.push(c);
+                }
             }
+            let family = chroma
+                .iter()
+                .copied()
+                .filter(|c| !short.contains(c))
+                .fold(f32::MIN, f32::max);
+            for c in &short {
+                assert!(
+                    *c <= family + 0.005 && *c >= family - 0.02,
+                    "{stop} on the gamut's edge is off the family's chroma: {c} against {family}"
+                );
+            }
+            chroma.retain(|c| !short.contains(c) || *c >= family - 0.005);
             let spread = |values: &[f32]| {
                 values.iter().copied().fold(f32::MIN, f32::max)
                     - values.iter().copied().fold(f32::MAX, f32::min)
@@ -419,6 +465,11 @@ mod tests {
 
     /// And they have to be far enough apart to be the thing that tells the
     /// windows apart at a glance.
+    ///
+    /// **33°, not 40°, since Tandem** (2026-12-02). At 40° the wheel was
+    /// full: the only gap left was amber near 76°, whose `deep` stop is brown —
+    /// the trap `SPARKLEUR` records — and the user turned it down. 266 sits
+    /// 33° from Air and 34° from Velour, and is still told apart at a glance.
     #[test]
     fn the_palettes_are_told_apart_by_hue() {
         let hues: Vec<(&str, f32)> = Palette::ALL
@@ -429,7 +480,7 @@ mod tests {
             for (other, other_hue) in &hues[index + 1..] {
                 let apart = (hue - other_hue).abs().min(360.0 - (hue - other_hue).abs());
                 assert!(
-                    apart >= 40.0,
+                    apart >= 33.0,
                     "{name} and {other} are {apart:.0}° apart — too close to tell"
                 );
             }
